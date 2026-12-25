@@ -1,0 +1,124 @@
+When creating a new product, the database would normally only generate the UUID after you insert the row.
+But if you upload the images first, you wouldn't have the productId yet
+
+
+
+
+
+
+multer--
+
+Express can't read multipart/form-data on its own. Multer catches the files and also parses normal text fields into req.body
+
+const storage = multer.memoryStorage();
+memoryStorage(): Keeps the file in RAM as a raw binary Buffer (file.buffer).
+Why not save to disk (diskStorage)? If you saved files to disk, you would need to create a temporary folder on your server (like public/temp), keep track of file paths, and delete them manually with fs.unlink. With memoryStorage, the file stays in memory just long enough for Cloudinary to upload it, then JavaScript's garbage collector automatically frees up the RAM
+
+(but wont ram be ours ,that will be a problem in industry level)
+
+
+
+
+
+
+
+
+// rn can the seller check the normal buyer routes as seller role too
+
+2. One user can be BOTH buyer and seller
+This is actually more flexible.
+Instead of:
+role = "buyer"
+
+you could have roles like:
+user
+ ├── buyer
+ └── seller
+
+A user could then:
+Subhz
+├── Buy products
+└── Sell products
+
+The frontend could have something like:
+        ┌─────────────────┐
+        │      Subhz      │
+        │                 │
+        │  🛒 Shopping    │
+        │  🏪 Seller      │
+        └─────────────────┘
+
+And they switch between experiences.
+How you'd implement the second design
+Instead of putting a single role directly on users:
+users
+──────
+id
+email
+password
+
+you could have:
+user_roles
+────────────────
+user_id
+role
+
+Example:
+user_id    role
+────────   ───────
+123        buyer
+123        seller
+456        buyer
+789        seller
+
+Now user 123 can do both.
+
+
+
+
+
+the current systejm is whole jwt based, so if once someones jwt is leaked all their 
+info + all ordering features will be at stake
+
+
+
+`viewProducts` loads every product and image into memory. 
+This is fine at small scale, but should be paginated as the catalog grows.
+
+
+
+
+
+- **Order history can be lost.** Deleting a buyer cascades 
+to their orders, while deleting a product removes its live product 
+record and nulls the order item’s product reference. Decide whether
+ purchase history must survive account or product deletion; order item name and price snapshots help, but buyer deletion still removes orders.
+--> BUT I DONT THINK THESE PROBLEMS WILL ARISE SINCE WE WONT REALLY DELETE users
+
+
+
+
+i set product deletion by seller to be made that stock of product becomes 0
+because deletion will cause cascade of carts items too and that leads to further 
+problems
+
+
+
+
+IMPORTANT
+add pagination in viewproducts(important) and order historyy(low piority)
+
+
+
+
+campus -- 
+Other things to plan for, rather than immediate endpoint failures:
+
+- Product creation can leave a product or uploaded images behind if a later Cloudinary or database operation fails.
+- Product deletion removes the database rows, but doesn’t delete the associated Cloudinary assets.
+
+
+the token in frontend ,dont suppotr two accounts on two tabs
+
+we did room join during openong conversation(may arise notification problem idk) , after that we have to use it in all chat related things (i left it at that) 
+like sending msgs 
